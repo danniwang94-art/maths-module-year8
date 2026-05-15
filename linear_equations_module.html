@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solving Linear Equations – Year 8–9 Maths Module</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f0; color: #1a1a1a; line-height: 1.6; }
+
+  .page-header { background: #1a1a2e; color: #fff; padding: 2rem; text-align: center; }
+  .page-header .course-label { font-size: 13px; color: #9999bb; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .page-header h1 { font-size: 28px; font-weight: 600; margin-bottom: 0.3rem; }
+  .page-header .subtitle { font-size: 15px; color: #bbbbcc; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .hero { background: #fff; border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; border: 1px solid #e0e0d8; }
+  .hero-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #666; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 6px; background: #e8f4fd; color: #1565c0; letter-spacing: 0.02em; }
+
+  .nav-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn { font-size: 14px; padding: 8px 18px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #555; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .tab-btn:hover { background: #f0f0ea; border-color: #bbb; color: #1a1a1a; }
+  .tab-btn.active { background: #1a1a2e; border-color: #1a1a2e; color: #fff; font-weight: 500; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card { background: #fff; border: 1px solid #e0e0d8; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-size: 16px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 8px; }
+  .card-title svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .card-body { font-size: 14px; color: #555; line-height: 1.75; }
+
+  .outcome-tag { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 6px; background: #e8f5e9; color: #2e7d32; margin-top: 10px; font-weight: 500; }
+
+  .equation-box { background: #f5f5f0; border-radius: 8px; padding: 1rem 1.5rem; font-family: 'Courier New', monospace; font-size: 18px; color: #1a1a1a; text-align: center; margin: 0.75rem 0; border: 1px solid #e0e0d8; font-weight: 600; }
+  .equation-step { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f0f0ea; font-size: 14px; }
+  .equation-step:last-child { border-bottom: none; }
+  .eq-expr { font-family: 'Courier New', monospace; color: #1a1a1a; font-weight: 500; }
+  .eq-reason { color: #888; font-size: 13px; font-style: italic; }
+
+  .steps-list { list-style: none; counter-reset: steps; }
+  .steps-list li { counter-increment: steps; display: flex; gap: 14px; margin-bottom: 1rem; align-items: flex-start; }
+  .steps-list li::before { content: counter(steps); min-width: 28px; height: 28px; border-radius: 50%; background: #1a1a2e; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-top: 2px; flex-shrink: 0; }
+  .step-content { font-size: 14px; color: #555; line-height: 1.75; }
+  .step-content strong { color: #1a1a1a; font-weight: 600; }
+
+  /* Balance visualiser */
+  .slider-row { display: flex; align-items: center; gap: 14px; margin: 1rem 0; }
+  .slider-row label { font-size: 14px; color: #555; min-width: 50px; font-weight: 500; }
+  .slider-row input[type=range] { flex: 1; accent-color: #1a1a2e; cursor: pointer; }
+  .slider-val { font-size: 16px; font-weight: 700; color: #1a1a1a; min-width: 36px; font-family: 'Courier New', monospace; }
+  .balance-result { font-size: 14px; padding: 12px 16px; border-radius: 8px; background: #f5f5f0; color: #555; margin-top: 0.75rem; border: 1px solid #e0e0d8; text-align: center; line-height: 1.6; }
+  .balance-result strong { color: #1a1a1a; }
+  .balance-ok { background: #e8f5e9; border-color: #a5d6a7; color: #2e7d32; }
+
+  /* Quiz */
+  .quiz-q { font-size: 16px; font-weight: 600; color: #1a1a1a; margin-bottom: 1rem; font-family: 'Courier New', monospace; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .opt-btn { font-size: 15px; padding: 12px 16px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #1a1a1a; cursor: pointer; text-align: center; transition: all 0.15s; font-family: 'Courier New', monospace; font-weight: 500; }
+  .opt-btn:hover:not(:disabled) { background: #f0f0ea; border-color: #bbb; }
+  .opt-btn.correct { background: #e8f5e9; border-color: #66bb6a; color: #2e7d32; font-weight: 700; }
+  .opt-btn.wrong { background: #ffebee; border-color: #ef9a9a; color: #c62828; }
+  .opt-btn:disabled { cursor: default; }
+  .feedback { font-size: 14px; padding: 12px 16px; border-radius: 8px; margin-top: 10px; display: none; line-height: 1.6; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .feedback.bad { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+  .progress-bar-wrap { background: #f0f0ea; border-radius: 99px; height: 6px; margin: 0.75rem 0; }
+  .progress-bar-fill { height: 6px; border-radius: 99px; background: #1a1a2e; transition: width 0.4s ease; }
+  .score-display { display: flex; gap: 1rem; align-items: baseline; margin-top: 0.75rem; }
+  .score-num { font-size: 32px; font-weight: 700; color: #1a1a1a; }
+  .score-label { font-size: 14px; color: #666; }
+
+  /* Differentiation */
+  .resource-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .resource-card { border: 1px solid #e0e0d8; border-radius: 12px; padding: 1.25rem; background: #fff; }
+  .resource-card-title { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .resource-card-body { font-size: 13px; color: #666; line-height: 1.65; }
+  .diff-badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 6px; margin-top: 8px; font-weight: 600; }
+  .diff-foundation { background: #fff8e1; color: #e65100; }
+  .diff-core { background: #e8f4fd; color: #1565c0; }
+  .diff-extension { background: #e8f5e9; color: #2e7d32; }
+
+  .parent-note { background: #fafaf5; border: 1px solid #e0e0d8; border-left: 4px solid #1a1a2e; border-radius: 0 12px 12px 0; padding: 1.25rem; margin-top: 1rem; font-size: 14px; color: #555; line-height: 1.75; }
+  .parent-note strong { color: #1a1a1a; }
+
+  .quiz-progress-label { font-size: 12px; color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .restart-btn { margin-top: 1rem; font-size: 14px; padding: 10px 24px; border-radius: 8px; border: 1px solid #1a1a2e; background: #1a1a2e; color: #fff; cursor: pointer; font-family: inherit; }
+  .restart-btn:hover { background: #2a2a4e; }
+
+  footer { text-align: center; padding: 2rem; font-size: 12px; color: #aaa; border-top: 1px solid #e0e0d8; margin-top: 2rem; }
+
+  @media (max-width: 560px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .resource-grid { grid-template-columns: 1fr; }
+    .hero-meta { gap: 1rem; }
+    .page-header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="course-label">ETL503 · Assignment 3 · Resource Development · Danni Wang (s396630)</div>
+  <h1>Solving Linear Equations</h1>
+  <div class="subtitle">An interactive online learning module for Year 8–9 Secondary Mathematics</div>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <div style="font-size:13px;color:#888;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;">Module overview</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:8px;">Engaging 21st-Century Learners: Technology-Enhanced Pedagogies in Secondary Mathematics Education</div>
+    <div style="font-size:14px;color:#555;line-height:1.7;margin-bottom:1rem;">This module uses visual tools, worked examples, and differentiated activities to build conceptual understanding of algebraic balance. Students explore the concept interactively before practising with self-checking questions.</div>
+    <div class="hero-meta">
+      <div class="meta-item">🕐 45–60 min</div>
+      <div class="meta-item">👥 Year 8–9</div>
+      <div class="meta-item">💻 Individual or pair work</div>
+      <div class="meta-item"><span class="badge">AC: MA4-10NA / MA4-2WM</span></div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('learn', this)">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('explore', this)">⚖️ Explore</button>
+    <button class="tab-btn" onclick="switchTab('practice', this)">✏️ Practice</button>
+    <button class="tab-btn" onclick="switchTab('support', this)">🧩 Differentiated support</button>
+  </div>
+
+  <!-- LEARN -->
+  <div id="tab-learn" class="panel active">
+    <div class="card">
+      <div class="card-title">⚖️ What is a linear equation?</div>
+      <div class="card-body">
+        A linear equation is a mathematical statement showing that two expressions are <strong>equal</strong>. Think of it like a perfectly balanced scale — whatever you do to one side, you must do to the other to keep it balanced.
+        <br><br>
+        The goal is always to <strong>isolate the unknown variable (x)</strong> by using inverse operations.
+      </div>
+      <span class="outcome-tag">✅ Australian Curriculum outcome: Use algebraic techniques to solve simple linear equations (MA4-10NA)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔢 Worked example: solve 2x + 3 = 11</div>
+      <div class="equation-box">2x + 3 = 11</div>
+      <div style="margin-top:0.75rem;">
+        <div class="equation-step"><span class="eq-expr">2x + 3 − 3 = 11 − 3</span><span class="eq-reason">Subtract 3 from both sides</span></div>
+        <div class="equation-step"><span class="eq-expr">2x = 8</span><span class="eq-reason">Simplify</span></div>
+        <div class="equation-step"><span class="eq-expr">2x ÷ 2 = 8 ÷ 2</span><span class="eq-reason">Divide both sides by 2</span></div>
+        <div class="equation-step"><span class="eq-expr">x = 4</span><span class="eq-reason">✓ Solution found</span></div>
+      </div>
+      <div class="card-body" style="margin-top:0.75rem;">
+        <strong>Check:</strong> Substitute x = 4 back into the original equation: 2(4) + 3 = 8 + 3 = 11 ✓
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💡 Key strategies for solving linear equations</div>
+      <ul class="steps-list">
+        <li><div class="step-content"><strong>Identify the unknown.</strong> What variable are you solving for? Write it clearly.</div></li>
+        <li><div class="step-content"><strong>Use inverse operations.</strong> Addition ↔ Subtraction. Multiplication ↔ Division. Apply the opposite to isolate x.</div></li>
+        <li><div class="step-content"><strong>Maintain balance.</strong> Every operation must be applied to <em>both sides</em> equally. This is the golden rule.</div></li>
+        <li><div class="step-content"><strong>Check your answer.</strong> Always substitute your solution back into the original equation to verify it works.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <div id="tab-explore" class="panel">
+    <div class="card">
+      <div class="card-title">⚖️ Balance scale visualiser</div>
+      <div class="card-body" style="margin-bottom:1rem;">
+        Adjust the value of <strong>x</strong> using the slider below. Watch how the scale tips when the equation is unbalanced, and levels when you find the correct solution for:<br>
+        <div class="equation-box" style="margin-top:0.75rem;">3x + 2 = 14</div>
+      </div>
+
+      <svg id="scaleSvg" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:500px;display:block;margin:0 auto;" aria-label="Balance scale showing equation 3x+2 = 14">
+        <!-- Stand -->
+        <rect x="238" y="140" width="24" height="50" rx="4" fill="#444"/>
+        <rect x="210" y="183" width="80" height="12" rx="4" fill="#333"/>
+        <!-- Pivot -->
+        <circle cx="250" cy="138" r="7" fill="#555"/>
+        <!-- Beam (rotates) -->
+        <g id="beam" style="transform-origin:250px 138px;">
+          <line x1="100" y1="138" x2="400" y2="138" stroke="#555" stroke-width="4" stroke-linecap="round"/>
+          <!-- Left arm -->
+          <line x1="100" y1="138" x2="100" y2="158" stroke="#777" stroke-width="2"/>
+          <!-- Right arm -->
+          <line x1="400" y1="138" x2="400" y2="158" stroke="#777" stroke-width="2"/>
+          <!-- Left pan -->
+          <rect x="60" y="158" width="80" height="36" rx="6" fill="#e8f5e9" stroke="#66bb6a" stroke-width="1.5"/>
+          <text x="100" y="181" text-anchor="middle" font-size="15" font-family="Courier New, monospace" fill="#2e7d32" font-weight="700" id="leftLabel">3x+2</text>
+          <!-- Right pan -->
+          <rect x="360" y="158" width="80" height="36" rx="6" fill="#e3f2fd" stroke="#64b5f6" stroke-width="1.5"/>
+          <text x="400" y="181" text-anchor="middle" font-size="15" font-family="Courier New, monospace" fill="#1565c0" font-weight="700">14</text>
+        </g>
+      </svg>
+
+      <div class="slider-row">
+        <label>x =</label>
+        <input type="range" min="0" max="8" value="3" step="1" id="xSlider" oninput="updateScale(parseInt(this.value))">
+        <span class="slider-val" id="xVal">3</span>
+      </div>
+      <div class="balance-result" id="balanceResult">
+        Left side: <strong>3(3) + 2 = 11</strong> &nbsp;|&nbsp; Right side: <strong>14</strong> &nbsp;→&nbsp; Not balanced yet. Try adjusting x.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧠 Think about it</div>
+      <div class="card-body">
+        Once you find the value of x that balances the scale, try solving it algebraically using the steps from the Learn tab. Do you get the same answer? This is why the balance metaphor works — the algebra is just a formal way of describing the same idea.
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div id="tab-practice" class="panel">
+    <div id="quizArea"></div>
+    <div id="quizSummary" style="display:none;" class="card">
+      <div class="card-title">🏆 Quiz complete!</div>
+      <div class="score-display">
+        <div class="score-num" id="finalScore">0/3</div>
+        <div class="score-label">Keep practising — each attempt builds your mathematical fluency.</div>
+      </div>
+      <div class="progress-bar-wrap" style="margin-top:1rem;"><div class="progress-bar-fill" id="scoreBar" style="width:0%"></div></div>
+      <div style="font-size:14px;color:#666;margin-top:1rem;" id="summaryMsg"></div>
+      <button class="restart-btn" onclick="restartQuiz()">Try again ↺</button>
+    </div>
+  </div>
+
+  <!-- SUPPORT -->
+  <div id="tab-support" class="panel">
+    <div style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.75rem;">Differentiated learning pathways</div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <div class="resource-card-title">👁️ Visual learners</div>
+        <div class="resource-card-body">Use the balance scale visualiser in the Explore tab to discover the solution concretely before writing any algebra. Move the slider and observe before writing a single equation.</div>
+        <span class="diff-badge diff-foundation">Foundation</span>
+      </div>
+      <div class="resource-card">
+        <div class="resource-card-title">📋 Step-by-step scaffold</div>
+        <div class="resource-card-body">Follow the worked example in the Learn tab with each step labelled. Try covering the right column and predicting the reason for each step before revealing it.</div>
+        <span class="diff-badge diff-foundation">Foundation</span>
+      </div>
+      <div class="resource-card">
+        <div class="resource-card-title">✏️ Self-checking practice</div>
+        <div class="resource-card-body">Complete the three questions in the Practice tab. Read the explanation for each answer carefully — understanding <em>why</em> matters more than getting it right first time.</div>
+        <span class="diff-badge diff-core">Core</span>
+      </div>
+      <div class="resource-card">
+        <div class="resource-card-title">⚡ Extension challenge</div>
+        <div class="resource-card-body">Can you write your own two-step equation for a partner to solve? Try: equations with negatives, fractions, or unknowns on both sides. Challenge: create a real-world word problem.</div>
+        <span class="diff-badge diff-extension">Extension</span>
+      </div>
+    </div>
+
+    <div class="parent-note" style="margin-top:1.5rem;">
+      <strong>📬 A note for parents and home learners</strong><br><br>
+      This module can be used at home without any prior mathematics knowledge. The most effective thing you can do is sit with your child and ask them to <strong>explain each step to you</strong> in their own words — even if you already know the answer. Teaching someone else is one of the most powerful ways to consolidate learning. If they get stuck, the worked example and the balance scale visualiser are always available to refer back to.
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-title">🔗 Australian Curriculum links</div>
+      <div class="card-body">
+        This module directly supports the following NSW Mathematics K–10 Syllabus outcomes:<br><br>
+        <strong>MA4-10NA</strong> — Students use algebraic techniques to solve simple linear equations.<br>
+        <strong>MA4-2WM</strong> — Students select and apply a range of problem-solving strategies to investigate mathematical problems.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Danni Wang (s396630) · ETL503 Understanding Learner Development · Assignment 3: Resource Development · 2026<br>
+  Designed for Year 8–9 Secondary Mathematics | Australian Curriculum aligned
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "Solve for x:   x + 7 = 15",
+    opts: ["x = 6", "x = 8", "x = 22", "x = 9"],
+    correct: 1,
+    explanation: "Subtract 7 from both sides: x = 15 − 7 = 8 ✓  Check: 8 + 7 = 15 ✓"
+  },
+  {
+    q: "Solve for x:   3x = 18",
+    opts: ["x = 3", "x = 6", "x = 54", "x = 15"],
+    correct: 1,
+    explanation: "Divide both sides by 3: x = 18 ÷ 3 = 6 ✓  Check: 3 × 6 = 18 ✓"
+  },
+  {
+    q: "Solve for x:   2x − 4 = 10",
+    opts: ["x = 3", "x = 5", "x = 7", "x = 8"],
+    correct: 2,
+    explanation: "Step 1 — Add 4 to both sides: 2x = 14. Step 2 — Divide by 2: x = 7 ✓  Check: 2(7) − 4 = 10 ✓"
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  answered = false;
+  const area = document.getElementById('quizArea');
+  area.innerHTML = `
+    <div class="card">
+      <div class="quiz-progress-label">Question ${current + 1} of ${questions.length}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(current / questions.length) * 100}%"></div></div>
+      <div class="quiz-q" style="margin-top:1rem;">${q.q}</div>
+      <div class="options-grid" id="opts">
+        ${q.opts.map((o, i) => `<button class="opt-btn" onclick="selectOpt(${i})" id="opt${i}">${o}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb"></div>
+    </div>`;
+}
+
+function selectOpt(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('fb');
+  btns[q.correct].classList.add('correct');
+  if (idx === q.correct) {
+    score++;
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '✅ Correct! ' + q.explanation;
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback show bad';
+    fb.innerHTML = '❌ Not quite. ' + q.explanation;
+  }
+  setTimeout(() => {
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      document.getElementById('quizArea').innerHTML = '';
+      const summary = document.getElementById('quizSummary');
+      summary.style.display = 'block';
+      document.getElementById('finalScore').textContent = score + '/' + questions.length;
+      document.getElementById('scoreBar').style.width = Math.round((score / questions.length) * 100) + '%';
+      const msgs = ['Keep practising — try again to improve your score!', 'Good effort! Review the worked example, then try again.', 'Great work! You have a solid understanding of linear equations.'];
+      document.getElementById('summaryMsg').textContent = msgs[score - 0] || msgs[0];
+    }
+  }, 2500);
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  document.getElementById('quizSummary').style.display = 'none';
+  renderQuestion();
+}
+
+function updateScale(val) {
+  document.getElementById('xVal').textContent = val;
+  const left = 3 * val + 2;
+  const right = 14;
+  const diff = left - right;
+  const angle = Math.max(-20, Math.min(20, diff * 3));
+  document.getElementById('beam').style.transform = `rotate(${angle}deg)`;
+  document.getElementById('leftLabel').textContent = `3(${val})+2=${left}`;
+  const res = document.getElementById('balanceResult');
+  if (diff === 0) {
+    res.className = 'balance-result balance-ok';
+    res.innerHTML = `Left: <strong>3(${val})+2 = ${left}</strong> &nbsp;|&nbsp; Right: <strong>${right}</strong> &nbsp;→&nbsp; ⚖️ <strong>Perfectly balanced! x = ${val} is the solution.</strong>`;
+  } else {
+    res.className = 'balance-result';
+    const hint = diff > 0 ? 'Left side is too heavy — try a smaller value of x.' : 'Left side is too light — try a larger value of x.';
+    res.innerHTML = `Left: <strong>3(${val})+2 = ${left}</strong> &nbsp;|&nbsp; Right: <strong>${right}</strong> &nbsp;→&nbsp; ${hint}`;
+  }
+}
+
+renderQuestion();
+updateScale(3);
+</script>
+</body>
+</html>
